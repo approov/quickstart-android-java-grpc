@@ -78,6 +78,12 @@ import io.approov.service.grpc.ApproovClientInterceptor;
     stub = stub.withInterceptors(new ApproovClientInterceptor(channel));
 ```
 
+If the stub has other interceptors that add metadata, such as an API key that Approov should substitute (see [SECRETS PROTECTION](https://github.com/approov/quickstart-android-java-grpc/blob/master/SECRETS-PROTECTION.md)), put the `ApproovClientInterceptor` first in `withInterceptors`. gRPC starts the last interceptor in the list first, so the Approov interceptor then sees the metadata the others added:
+
+```Java
+    stub = stub.withInterceptors(new ApproovClientInterceptor(channel), apiKeyInterceptor);
+```
+
 Approov errors will generate an `ApproovException`, which is a type of `IOException`. This may be further specialized into an `ApproovNetworkException`, indicating an issue with networking that should provide an option for a user initiated retry.
 
 ## CHECKING IT WORKS
