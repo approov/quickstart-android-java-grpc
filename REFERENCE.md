@@ -30,13 +30,11 @@ static void addApproov(String host, Metadata headers) throws ApproovException
 ```
 
 ## SetProceedOnNetworkFail
-If the provided `proceed` value is `true` then this indicates that the networking should proceed anyway if it is not possible to obtain an Approov token due to a networking failure. If this is called then the backend API can receive calls without the expected Approov token header being added, or without header substitutions being made. This should only ever be used if there is some particular reason, perhaps due to local network conditions, that you believe that traffic to the Approov cloud service will be particularly problematic.
+Since service layer 3.5.4 this method has no effect. A networking failure fails the call with status `UNAVAILABLE` and an `ApproovNetworkException` cause. To change that, install your own `ApproovServiceMutator` with `setServiceMutator`.
 
 ```Java
 void setProceedOnNetworkFail(boolean proceed)
 ```
-
-Note that this should be used with *CAUTION* because it may allow a connection to be established before any dynamic pins have been received via Approov, thus potentially opening the channel to a MitM.
 
 ## SetDevKey
 [Sets a development key](https://approov.io/docs/latest/approov-usage-documentation/#using-a-development-key) in order to force an app to be passed. This can be used if the app has to be resigned in a test environment and would thus fail attestation otherwise.
@@ -74,7 +72,7 @@ void removeSubstitutionHeader(String header)
 ```
 
 ## Prefetch
-Performs a fetch to lower the effective latency of a subsequent token fetch or secure string fetch by starting the operation earlier so the subsequent fetch may be able to use cached data. This initiates the prefetch in a background thread.
+Since service layer 3.5.4 this method has no effect. The Approov SDK manages prefetching itself.
 
 ```Java
 void prefetch()

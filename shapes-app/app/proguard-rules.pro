@@ -23,3 +23,7 @@
     public java.lang.String getARC();
     public java.lang.String getRejectionReasons();
 }
+
+# The Approov SDK refers to androidx.annotation, which this app does not include. Annotations are not needed
+# at runtime.
+-dontwarn androidx.annotation.**

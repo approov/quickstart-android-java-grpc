@@ -45,7 +45,8 @@ The `approov-service-android-java-grpc` dependency needs to be added to the `app
 ![App Build Gradle](readme-images/app-gradle.png)
 
 ```
-implementation("io.approov:service.grpc:3.5.3")
+implementation("io.approov:service.grpc:3.5.4")
+implementation("io.approov:approov-android-sdk:3.7.0")
 ```
 
 Make sure you do a Gradle sync (by selecting `Sync Now` in the banner at the top of the modified `.gradle` file) after making these changes.

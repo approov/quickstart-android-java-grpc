@@ -27,7 +27,7 @@ android {
     compileSdk 35
     defaultConfig {
         applicationId "io.approov.shapes"
-        minSdkVersion 21
+        minSdkVersion 23
         targetSdkVersion 35
         versionCode  3
         versionName "3.0"
@@ -63,6 +63,7 @@ dependencies {
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'io.grpc:grpc-inprocess:1.76.0'
 
-    // *** UNCOMMENT THE LINE BELOW FOR APPROOV ***
-    // implementation("io.approov:service.grpc:3.3.0")
+    // *** UNCOMMENT THE TWO LINES BELOW FOR APPROOV ***
+    // implementation("io.approov:service.grpc:3.5.4")
+    // implementation("io.approov:approov-android-sdk:3.7.0")
 }
