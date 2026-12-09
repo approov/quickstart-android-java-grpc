@@ -18,16 +18,25 @@
 
 package io.approov.shapes;
 
+import java.util.concurrent.TimeUnit;
+
 import io.grpc.CallOptions;
 import io.grpc.Channel;
 import io.grpc.ClientCall;
 import io.grpc.ClientInterceptor;
 import io.grpc.ForwardingClientCall;
+import io.grpc.ForwardingClientCallListener;
 import io.grpc.Metadata;
 import io.grpc.MethodDescriptor;
+import io.grpc.Status;
 
 /**
- * Adds the x-approov-quickstart metadata to a call, so the Shapes service can tell which quickstart sent it.
+ * The app's own part of one call to the Shapes service. Add it to the stub before the tutorial's interceptors:
+ * it then runs last, next to the channel, and sees the call as it goes out.
+ *
+ * - Adds the x-approov-quickstart metadata, so the Shapes service can tell which quickstart sent the call.
+ * - Gives the call a deadline of 15 seconds.
+ * - Notes the method, the host and any x-request-id the server sends, for the result card and the log line.
  */
 public class ShapesCall implements ClientInterceptor {
 
@@ -35,24 +44,95 @@ public class ShapesCall implements ClientInterceptor {
     static final Metadata.Key<String> QUICKSTART_KEY =
             Metadata.Key.of("x-approov-quickstart", Metadata.ASCII_STRING_MARSHALLER);
 
+    /** Metadata key of a request ID the server may send */
+    static final Metadata.Key<String> REQUEST_ID_KEY =
+            Metadata.Key.of("x-request-id", Metadata.ASCII_STRING_MARSHALLER);
+
+    /** Told the method path when the call starts. */
+    interface MethodListener {
+        void onMethod(String path);
+    }
+
     private final String quickstartId;
+    private final long timeoutMillis;
+    private final MethodListener methodListener;
+
+    private volatile String path;
+    private volatile String host;
+    private volatile String requestId;
 
     /**
      * @param quickstartId the quickstart's id, for example "quickstart-android-java-grpc"
      */
     public ShapesCall(String quickstartId) {
+        this(quickstartId, TimeUnit.SECONDS.toMillis(Outcome.TIMEOUT_SECONDS), null);
+    }
+
+    ShapesCall(String quickstartId, long timeoutMillis, MethodListener methodListener) {
         this.quickstartId = quickstartId;
+        this.timeoutMillis = timeoutMillis;
+        this.methodListener = methodListener;
+    }
+
+    /** The path of the method called, for example "/shapes.Shape/ApproovShape", or null before the call. */
+    public String path() {
+        return path;
+    }
+
+    /** The host called, for example "grpc.shapes.approov.io", or null before the call. */
+    public String host() {
+        return host;
+    }
+
+    /** The x-request-id the server sent in its headers or trailers, or null. */
+    public String requestId() {
+        return requestId;
     }
 
     @Override
     public <ReqT, RespT> ClientCall<ReqT, RespT> interceptCall(
             MethodDescriptor<ReqT, RespT> method, CallOptions callOptions, Channel next) {
-        return new ForwardingClientCall.SimpleForwardingClientCall<ReqT, RespT>(next.newCall(method, callOptions)) {
+        path = "/" + method.getFullMethodName();
+        host = hostOf(next.authority());
+        if (methodListener != null) methodListener.onMethod(path);
+        CallOptions options = callOptions.withDeadlineAfter(timeoutMillis, TimeUnit.MILLISECONDS);
+        if (callOptions.getDeadline() != null && callOptions.getDeadline().isBefore(options.getDeadline())) {
+            options = callOptions;
+        }
+        return new ForwardingClientCall.SimpleForwardingClientCall<ReqT, RespT>(next.newCall(method, options)) {
             @Override
             public void start(Listener<RespT> responseListener, Metadata headers) {
                 headers.put(QUICKSTART_KEY, quickstartId);
-                super.start(responseListener, headers);
+                super.start(new ForwardingClientCallListener.SimpleForwardingClientCallListener<RespT>(responseListener) {
+                    @Override
+                    public void onHeaders(Metadata metadata) {
+                        noteRequestId(metadata);
+                        super.onHeaders(metadata);
+                    }
+
+                    @Override
+                    public void onClose(Status status, Metadata trailers) {
+                        noteRequestId(trailers);
+                        super.onClose(status, trailers);
+                    }
+                }, headers);
             }
         };
+    }
+
+    private void noteRequestId(Metadata metadata) {
+        String id = metadata != null ? metadata.get(REQUEST_ID_KEY) : null;
+        if (id != null && !id.trim().isEmpty()) requestId = id;
+    }
+
+    // "grpc.shapes.approov.io:443" to "grpc.shapes.approov.io"
+    static String hostOf(String authority) {
+        if (authority == null || authority.isEmpty()) return null;
+        if (authority.startsWith("[")) {
+            int end = authority.indexOf(']');
+            return end > 0 ? authority.substring(1, end) : authority;
+        }
+        int colon = authority.lastIndexOf(':');
+        return colon > 0 && authority.indexOf(':') == colon ? authority.substring(0, colon) : authority;
     }
 }
