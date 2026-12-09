@@ -87,7 +87,7 @@ public class MainActivity extends Activity implements ShapesRequest.Receiver {
         // *** UNCOMMENT THE LINE BELOW FOR APPROOV (and comment the line above) ***
         // ManagedChannel channel = ApproovChannelBuilder.forAddress(host, port).build();
         // *** UNCOMMENT THE LINE BELOW FOR APPROOV SECRETS PROTECTION
-        // ApproovService.addSubstitutionHeader("apiKeyHeaderName", null);
+        // ApproovService.addSubstitutionHeader(apiKeyHeaderName, null);
         return channel;
     }
 
@@ -112,8 +112,8 @@ public class MainActivity extends Activity implements ShapesRequest.Receiver {
                     new APIKeyClientInterceptor(apiKeyHeaderName, apiSecretKey);
             stub = stub.withInterceptors(apiKeyAddingClientInterceptor);
             // *** UNCOMMENT THE TWO LINES BELOW FOR APPROOV (and comment the line above) ***
-            // stub = stub.withInterceptors(apiKeyAddingClientInterceptor,
-            //        new ApproovClientInterceptor(channel));
+            // stub = stub.withInterceptors(new ApproovClientInterceptor(channel),
+            //        apiKeyAddingClientInterceptor);
 
             // Make fetch shape call
             ShapeReply response = stub.shape(ShapeRequest.newBuilder().build());
