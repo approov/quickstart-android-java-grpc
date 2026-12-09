@@ -3,15 +3,11 @@ apply plugin: 'com.google.protobuf'
 
 protobuf {
     protoc {
-        if (osdetector.os == "osx") {
-            artifact = 'com.google.protobuf:protoc:3.17.2:osx-x86_64'
-        } else {
-            artifact = "com.google.protobuf:protoc:3.17.2"
-        }
+        artifact = 'com.google.protobuf:protoc:3.25.8'
     }
     plugins {
         grpc {
-            artifact = 'io.grpc:protoc-gen-grpc-java:1.43.2'
+            artifact = 'io.grpc:protoc-gen-grpc-java:1.76.0'
         }
     }
     generateProtoTasks {
@@ -27,11 +23,12 @@ protobuf {
 }
 
 android {
-    compileSdkVersion 31
+    namespace 'io.approov.shapes'
+    compileSdk 35
     defaultConfig {
         applicationId "io.approov.shapes"
         minSdkVersion 21
-        targetSdkVersion 30
+        targetSdkVersion 35
         versionCode  3
         versionName "3.0"
     }
@@ -44,25 +41,24 @@ android {
             proguardFiles.add(file("proguard-rules.pro"))
         }
     }
-    packagingOptions {
-        exclude "META-INF/notice.txt"
-        exclude "META-INF/license.txt"
-    }
-    android {
-        compileOptions {
-            sourceCompatibility JavaVersion.VERSION_1_8
-            targetCompatibility JavaVersion.VERSION_1_8
+    packaging {
+        resources {
+            excludes += ['META-INF/notice.txt', 'META-INF/license.txt']
         }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
     }
 }
 
 dependencies {
     implementation 'androidx.appcompat:appcompat:1.4.0'
 
-    // version must match io.grpc:protoc-gen-grpc-java:1.43.2 above
-    implementation 'io.grpc:grpc-okhttp:1.51.1'
-    implementation 'io.grpc:grpc-protobuf-lite:1.51.1'
-    implementation 'io.grpc:grpc-stub:1.51.1'
+    // version must match io.grpc:protoc-gen-grpc-java:1.76.0 above
+    implementation 'io.grpc:grpc-okhttp:1.76.0'
+    implementation 'io.grpc:grpc-protobuf-lite:1.76.0'
+    implementation 'io.grpc:grpc-stub:1.76.0'
 
     implementation 'javax.annotation:javax.annotation-api:1.2'
 
