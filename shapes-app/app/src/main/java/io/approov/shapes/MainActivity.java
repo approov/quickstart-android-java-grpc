@@ -35,6 +35,9 @@ import io.grpc.ManagedChannelBuilder;
 
 public class MainActivity extends Activity {
     private static final String TAG = MainActivity.class.getSimpleName();
+
+    // Tells the Shapes service which quickstart sent the call
+    static final String QUICKSTART_ID = "quickstart-android-java-grpc";
     private Activity activity;
     private View statusView = null;
     private ImageView statusImageView = null;
@@ -107,8 +110,10 @@ public class MainActivity extends Activity {
                         String msg;
                         try {
 
-                            // calling stub
-                            ShapeGrpc.ShapeBlockingStub stub = ShapeGrpc.newBlockingStub(channel);
+                            // calling stub, with the quickstart header and the API key
+                            ShapeGrpc.ShapeBlockingStub stub = ShapeGrpc.newBlockingStub(channel)
+                                    .withInterceptors(new ShapesCall(QUICKSTART_ID),
+                                            new APIKeyClientInterceptor(apiKeyHeaderName, apiSecretKey));
                             // build hello request
                             HelloRequest request = HelloRequest.newBuilder().build();
                             // make hello call
@@ -159,8 +164,9 @@ public class MainActivity extends Activity {
                     int imgId = R.drawable.confused;
                     String msg;
                     try {
-                        // Get calling stub
-                        ShapeGrpc.ShapeBlockingStub stub = ShapeGrpc.newBlockingStub(channel);
+                        // Get calling stub, with the quickstart header
+                        ShapeGrpc.ShapeBlockingStub stub = ShapeGrpc.newBlockingStub(channel)
+                                .withInterceptors(new ShapesCall(QUICKSTART_ID));
                         APIKeyClientInterceptor apiKeyAddingClientInterceptor =
                                 new APIKeyClientInterceptor(apiKeyHeaderName, apiSecretKey);
                         stub = stub.withInterceptors(apiKeyAddingClientInterceptor);
