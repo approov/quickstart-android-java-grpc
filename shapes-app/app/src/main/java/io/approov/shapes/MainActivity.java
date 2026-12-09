@@ -19,10 +19,8 @@
 package io.approov.shapes;
 
 import android.app.Activity;
+import android.content.pm.ActivityInfo;
 import android.os.Bundle;
-import android.view.View;
-import android.widget.ImageView;
-import android.widget.TextView;
 
 // *** UNCOMMENT THE THREE LINES BELOW FOR APPROOV ***
 // import io.approov.service.grpc.ApproovChannelBuilder;
@@ -50,24 +48,22 @@ public class MainActivity extends Activity implements ShapesRequest.Receiver {
     // the last result, shown again after a rotation or a switch to dark mode
     private Outcome lastOutcome;
 
-    private View statusView;
-    private ImageView statusImageView;
-    private TextView statusTextView;
+    private ShapesScreen screen;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // phones are portrait only; tablets turn freely
+        if (getResources().getConfiguration().smallestScreenWidthDp < 600) {
+            setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+        }
         setContentView(R.layout.activity_main);
-        statusView = findViewById(R.id.viewStatus);
-        statusImageView = findViewById(R.id.imgStatus);
-        statusTextView = findViewById(R.id.txtStatus);
-        findViewById(R.id.btnConnectionCheck).setOnClickListener(view -> sayHello());
-        findViewById(R.id.btnShapesCheck).setOnClickListener(view -> getShape());
+        screen = new ShapesScreen(this, this::sayHello, this::getShape);
 
         if (channel == null) channel = openChannel();
 
         if (savedInstanceState != null) lastOutcome = (Outcome) savedInstanceState.getSerializable(STATE_OUTCOME);
-        if (lastOutcome != null) show(lastOutcome);
+        if (lastOutcome != null) screen.showOutcome(lastOutcome, false);
         requests.attach(this);
     }
 
@@ -130,31 +126,13 @@ public class MainActivity extends Activity implements ShapesRequest.Receiver {
 
     @Override
     public void showLoading(boolean hello, String path) {
-        statusView.setVisibility(View.INVISIBLE);
+        screen.showLoading(hello, path);
     }
 
     @Override
     public void showResult(Outcome outcome) {
         lastOutcome = outcome;
-        show(outcome);
-    }
-
-    private void show(Outcome outcome) {
-        int image;
-        switch (outcome.graphic) {
-            case HELLO: image = R.drawable.hello; break;
-            case CIRCLE: image = R.drawable.circle; break;
-            case SQUARE: image = R.drawable.square; break;
-            case TRIANGLE: image = R.drawable.triangle; break;
-            case RECTANGLE: image = R.drawable.rectangle; break;
-            default: image = R.drawable.confused; break;
-        }
-        StringBuilder text = new StringBuilder(outcome.pill).append(": ").append(outcome.title);
-        if (outcome.body != null) text.append("\n").append(outcome.body);
-        if (outcome.hint != null) text.append("\n").append(outcome.hint);
-        statusImageView.setImageResource(image);
-        statusTextView.setText(text);
-        statusView.setVisibility(View.VISIBLE);
+        screen.showOutcome(outcome, true);
     }
 
     private static final String STATE_OUTCOME = "outcome";
