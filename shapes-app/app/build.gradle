@@ -63,7 +63,7 @@ dependencies {
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'io.grpc:grpc-inprocess:1.76.0'
 
-    // *** UNCOMMENT THE TWO LINES BELOW FOR APPROOV ***
+    // *** STEP 2: UNCOMMENT THE TWO LINES BELOW TO ADD APPROOV ***
     // implementation("io.approov:service.grpc:3.5.4")
     // implementation("io.approov:approov-android-sdk:3.7.0")
 }
