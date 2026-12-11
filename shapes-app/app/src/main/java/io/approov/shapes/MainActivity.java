@@ -22,9 +22,10 @@ import android.app.Activity;
 import android.content.pm.ActivityInfo;
 import android.os.Bundle;
 
-// *** UNCOMMENT THE THREE LINES BELOW FOR APPROOV ***
+// *** STEP 6: UNCOMMENT THE TWO LINES BELOW TO SEND CALLS THROUGH APPROOV ***
 // import io.approov.service.grpc.ApproovChannelBuilder;
 // import io.approov.service.grpc.ApproovClientInterceptor;
+// *** STEP 8: UNCOMMENT THE LINE BELOW TO PROTECT THE API KEY ***
 // import io.approov.service.grpc.ApproovService;
 import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
@@ -35,9 +36,8 @@ public class MainActivity extends Activity implements ShapesRequest.Receiver {
 
     // API key for grpc.shapes.approov.io:443
     private String apiKeyHeaderName = "Api-Key";
+    // STEP 8: replace the API key with shapes_api_key_placeholder
     private String apiSecretKey = "yXClypapWNHIifHUWmBIyPFAm";
-    // *** UNCOMMENT THE LINE BELOW FOR APPROOV SECRETS PROTECTION (and comment the line above) ***
-    // private String apiSecretKey = "shapes_api_key_placeholder";
 
     // the channel to the Shapes service, opened once for the app
     private static ManagedChannel channel;
@@ -83,10 +83,11 @@ public class MainActivity extends Activity implements ShapesRequest.Receiver {
     private ManagedChannel openChannel() {
         String host = "grpc.shapes.approov.io";
         int port = 443;
+        // *** STEP 6: COMMENT OUT THE LINE BELOW ***
         ManagedChannel channel = ManagedChannelBuilder.forAddress(host, port).build();
-        // *** UNCOMMENT THE LINE BELOW FOR APPROOV (and comment the line above) ***
+        // *** STEP 6: UNCOMMENT THE LINE BELOW TO SEND CALLS THROUGH APPROOV ***
         // ManagedChannel channel = ApproovChannelBuilder.forAddress(host, port).build();
-        // *** UNCOMMENT THE LINE BELOW FOR APPROOV SECRETS PROTECTION
+        // *** STEP 8: UNCOMMENT THE LINE BELOW TO PROTECT THE API KEY ***
         // ApproovService.addSubstitutionHeader(apiKeyHeaderName, null);
         return channel;
     }
@@ -110,14 +111,16 @@ public class MainActivity extends Activity implements ShapesRequest.Receiver {
             ShapeGrpc.ShapeBlockingStub stub = ShapeGrpc.newBlockingStub(channel).withInterceptors(call);
             APIKeyClientInterceptor apiKeyAddingClientInterceptor =
                     new APIKeyClientInterceptor(apiKeyHeaderName, apiSecretKey);
+            // *** STEP 6: COMMENT OUT THE LINE BELOW ***
             stub = stub.withInterceptors(apiKeyAddingClientInterceptor);
-            // *** UNCOMMENT THE TWO LINES BELOW FOR APPROOV (and comment the line above) ***
+            // *** STEP 6: UNCOMMENT THE TWO LINES BELOW TO SEND CALLS THROUGH APPROOV ***
             // stub = stub.withInterceptors(new ApproovClientInterceptor(channel),
             //        apiKeyAddingClientInterceptor);
 
             // Make fetch shape call
+            // *** STEP 7: COMMENT OUT THE LINE BELOW. STEP 8: UNCOMMENT IT AGAIN ***
             ShapeReply response = stub.shape(ShapeRequest.newBuilder().build());
-            // *** UNCOMMENT THIS LINE FOR APPROOV WITH API PROTECTION (and comment the line above) ***
+            // *** STEP 7: UNCOMMENT THE LINE BELOW TO CHECK THE APPROOV TOKEN. STEP 8: COMMENT IT OUT AGAIN ***
             // ShapeReply response = stub.approovShape(ApproovShapeRequest.newBuilder().build());
 
             return response.getMessage();

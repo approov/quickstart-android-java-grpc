@@ -19,7 +19,7 @@ package io.approov.shapes;
 
 import android.app.Application;
 
-// *** UNCOMMENT THE LINE BELOW FOR APPROOV ***
+// *** STEP 5: UNCOMMENT THE LINE BELOW TO ADD APPROOV ***
 // import io.approov.service.grpc.ApproovService;
 
 public class ShapesApp extends Application {
@@ -28,7 +28,7 @@ public class ShapesApp extends Application {
     public void onCreate() {
         super.onCreate();
 
-        // *** UNCOMMENT THE LINE BELOW FOR APPROOV ***
+        // *** STEP 5: UNCOMMENT THE LINE BELOW AND ADD YOUR CONFIG STRING ***
         // ApproovService.initialize(getApplicationContext(), "<enter-your-config-string-here>");
     }
 }
