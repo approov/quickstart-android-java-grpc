@@ -16,3 +16,14 @@
 #   public *;
 #}
 -keep class com.criticalblue.approovsdk.** {*;}
+
+# Outcome.java finds the Approov service layer exceptions and reads the ARC by name
+-keepnames class io.approov.service.grpc.Approov*Exception
+-keepclassmembers class io.approov.service.grpc.ApproovRejectionException {
+    public java.lang.String getARC();
+    public java.lang.String getRejectionReasons();
+}
+
+# The Approov SDK refers to androidx.annotation, which this app does not include. Annotations are not needed
+# at runtime.
+-dontwarn androidx.annotation.**
