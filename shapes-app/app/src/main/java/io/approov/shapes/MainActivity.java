@@ -25,8 +25,6 @@ import android.os.Bundle;
 // *** STEP 6: UNCOMMENT THE TWO LINES BELOW TO SEND CALLS THROUGH APPROOV ***
 // import io.approov.service.grpc.ApproovChannelBuilder;
 // import io.approov.service.grpc.ApproovClientInterceptor;
-// *** STEP 8: UNCOMMENT THE LINE BELOW TO PROTECT THE API KEY ***
-// import io.approov.service.grpc.ApproovService;
 import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
 
@@ -87,8 +85,6 @@ public class MainActivity extends Activity implements ShapesRequest.Receiver {
         ManagedChannel channel = ManagedChannelBuilder.forAddress(host, port).build();
         // *** STEP 6: UNCOMMENT THE LINE BELOW TO SEND CALLS THROUGH APPROOV ***
         // ManagedChannel channel = ApproovChannelBuilder.forAddress(host, port).build();
-        // *** STEP 8: UNCOMMENT THE LINE BELOW TO PROTECT THE API KEY ***
-        // ApproovService.addSubstitutionHeader(apiKeyHeaderName, null);
         return channel;
     }
 

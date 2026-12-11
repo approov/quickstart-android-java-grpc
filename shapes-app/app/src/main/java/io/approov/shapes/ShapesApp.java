@@ -30,5 +30,8 @@ public class ShapesApp extends Application {
 
         // *** STEP 5: UNCOMMENT THE LINE BELOW AND ADD YOUR CONFIG STRING ***
         // ApproovService.initialize(getApplicationContext(), "<enter-your-config-string-here>");
+
+        // *** STEP 8: UNCOMMENT THE LINE BELOW TO PROTECT THE API KEY ***
+        // ApproovService.addSubstitutionHeader("Api-Key", null);
     }
 }
